@@ -1,0 +1,936 @@
+<!doctype html>
+<html data-offline="8e7d455147c0" lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-7lDE/kbpppaeQ1F6ZnxC2O1cFqksEt5KPXmDAUFr7pM='; worker-src 'self'; style-src 'sha256-pcFACQWJ2qogNspX+plvrtF3HQKcen2GUqy2bf4FNjM='; img-src 'self'; manifest-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ffe2b0">
+<title>כריך לפי הזמנה: משחק חיבור וחיסור עד 20 לילדים</title>
+<meta name="description" content="משחק חשבון מדבר לכיתות א'-ב': בונים כריך עם הכמות הנכונה ופותרים חיבור וחיסור עד 20. הכול מוקרא בקול, בלי הרשמה ובלי פרסומות.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="he_IL">
+<meta property="og:title" content="כריך לפי הזמנה: חיבור וחיסור עד 20">
+<meta property="og:description" content="בונים כריך לפי הזמנה ופותרים תרגילים, בקול ובלי לחץ. בלי הרשמה ובלי פרסומות.">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="icon" href="icon-192.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<link rel="canonical" href="https://sandwich.messylunch.com/">
+<meta property="og:url" content="https://sandwich.messylunch.com/">
+<meta property="og:image" content="https://sandwich.messylunch.com/icon-512.png">
+<style>
+:root {
+  --bg: #fff4e0; --ink: #3b2a1a; --soft: #8a6a4a; --card: #fffdf8; --line: #f0d4a8;
+  --green: #2a9a42; --green-dark: #1d7431; --orange: #ff9f43; --focus: #1f6fd6;
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body {
+  background: var(--bg); color: var(--ink); overflow: hidden;
+  font-family: "Rubik", "Arial Hebrew", "Segoe UI", Arial, system-ui, sans-serif;
+  -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+  -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
+}
+[hidden] { display: none !important; }
+button { font: inherit; color: inherit; cursor: pointer; border: 0; background: none; padding: 0; }
+button:focus-visible { outline: 4px solid var(--focus); outline-offset: 3px; }
+svg { display: block; }
+.screen { position: fixed; inset: 0; }
+
+/* Round buttons in the corners: mute, speaker, stars */
+.round {
+  width: 64px; height: 64px; border-radius: 50%; background: var(--card);
+  box-shadow: 0 3px 0 var(--line), 0 0 0 3px var(--line) inset; display: grid; place-items: center;
+}
+.round svg { width: 36px; height: 36px; }
+.round:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--line), 0 0 0 3px var(--line) inset; }
+#mute { position: fixed; top: max(10px, env(safe-area-inset-top)); left: max(10px, env(safe-area-inset-left)); z-index: 20; }
+#mute .off { display: none; }
+html.muted #mute .on { display: none; }
+html.muted #mute .off { display: block; }
+
+/* Start */
+#start { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: min(3vh, 24px); padding: 20px; text-align: center; }
+#start h1 { margin: 0; font-size: clamp(34px, 8vmin, 64px); line-height: 1.05; }
+#start .sub { margin: 0; font-size: clamp(17px, 3vmin, 24px); color: var(--soft); }
+#start .guest { width: min(46vmin, 260px); }
+.big {
+  min-width: 220px; min-height: 84px; padding: 10px 36px; border-radius: 42px;
+  font-size: clamp(28px, 6vmin, 42px); font-weight: 800; color: #fff; background: var(--green);
+  box-shadow: 0 6px 0 var(--green-dark);
+}
+.big:active { transform: translateY(4px); box-shadow: 0 2px 0 var(--green-dark); }
+
+/* Play */
+#play {
+  display: grid; position: fixed; inset: 0; margin: 0 auto; max-width: 820px;
+  grid-template-areas: "bar" "order" "stack" "tray" "act";
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto auto minmax(0, 1fr) auto auto;
+  gap: 8px; padding: max(10px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left));
+}
+#play[hidden] { display: none; }
+.bar { grid-area: bar; display: flex; align-items: center; gap: 10px; padding-left: 74px; /* room for #mute */ }
+.stars { display: flex; align-items: center; gap: 6px; font-size: 28px; font-weight: 800; background: var(--card); border-radius: 32px; padding: 6px 16px 6px 12px; box-shadow: 0 0 0 3px var(--line) inset; min-height: 56px; }
+.stars svg { width: 34px; height: 34px; }
+.steps { display: flex; gap: 6px; margin-inline-start: auto; }
+.steps i { width: 16px; height: 16px; border-radius: 50%; background: #f3dcb8; }
+.steps i.done { background: var(--orange); }
+
+.order { grid-area: order; display: flex; align-items: center; gap: 8px; min-height: 0; }
+.guest-wrap { flex: none; width: clamp(80px, 22vmin, 130px); }
+.bubble {
+  flex: 1; min-width: 0; background: var(--card); border-radius: 22px; padding: 8px 12px;
+  box-shadow: 0 0 0 3px var(--line) inset; position: relative; display: flex; flex-direction: column; gap: 4px;
+}
+.bubble::before { content: ""; position: absolute; inset-inline-start: -12px; top: 50%; margin-top: -10px; border: 10px solid transparent; border-inline-end: 14px solid var(--line); border-inline-start: 0; }
+.line { display: flex; align-items: center; gap: 10px; }
+.line .food-pic { width: clamp(46px, 11vmin, 66px); flex: none; }
+.sum { direction: ltr; font-size: clamp(30px, 7.5vmin, 46px); font-weight: 800; letter-spacing: .02em; white-space: nowrap; }
+.sum .op { color: var(--orange); padding: 0 .12em; }
+.dots { direction: ltr; display: flex; flex-wrap: wrap; gap: 3px; margin-top: 2px; }
+.dots i { width: 13px; height: 13px; border-radius: 50%; background: #f4b860; transition: transform .15s; }
+.dots i.b { background: #5aa9e6; }
+.dots i.gone { background: #ddd; position: relative; }
+.dots i.gone::after { content: ""; position: absolute; inset: 5px -2px; background: #c0392b; transform: rotate(-45deg); border-radius: 2px; }
+.dots i.gap { margin-left: 8px; }
+.dots i.lit { transform: scale(1.7); box-shadow: 0 0 0 3px #fff, 0 0 0 5px var(--orange); }
+.caption { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow: hidden; font-size: clamp(14px, 2.4vmin, 19px); color: var(--soft); min-height: 1.3em; line-height: 1.3; }
+.listen { flex: none; width: 76px; height: 76px; background: var(--orange); box-shadow: 0 4px 0 #d97b1c; }
+.listen svg { width: 46px; height: 46px; }
+.listen:active { box-shadow: 0 1px 0 #d97b1c; }
+
+.stack { grid-area: stack; position: relative; min-height: 0; display: flex; justify-content: center; }
+#sandwich { position: relative; height: 100%; width: min(92%, 380px); border-radius: 20px; flex: none; }
+#sandwich .piece, #sandwich .bread, #sandwich .top { position: absolute; left: 50%; pointer-events: none; }
+#sandwich .bread { bottom: 4px; width: 100%; transform: translateX(-50%); }
+#sandwich .piece { transform: translateX(-50%) rotate(var(--r, 0deg)); filter: drop-shadow(0 2px 0 rgba(0,0,0,.18)); }
+#sandwich .piece.drop { animation: drop .32s cubic-bezier(.3,1.6,.5,1); }
+#sandwich .piece.lit { animation: glow .9s ease-in-out infinite alternate; }
+#sandwich .piece.wrong { animation: shake .45s ease-in-out 2; }
+#sandwich .top { width: 100%; transform: translateX(-50%); animation: lid .45s cubic-bezier(.3,1.5,.5,1) both; }
+.counters { position: absolute; top: 2px; inset-inline-end: 0; display: flex; flex-direction: column; gap: 6px; pointer-events: none; }
+.counter { display: flex; align-items: center; gap: 4px; background: var(--card); border-radius: 30px; padding: 4px 12px 4px 6px; box-shadow: 0 0 0 3px var(--line) inset; }
+.counter svg { width: 38px; }
+.counter b { font-size: clamp(26px, 6vmin, 38px); min-width: 1.2em; text-align: center; direction: ltr; }
+@keyframes drop { from { transform: translate(-50%, -60px) rotate(var(--r, 0deg)); opacity: .2; } }
+@keyframes lid { from { transform: translate(-50%, -120px); opacity: 0; } }
+@keyframes glow { to { filter: drop-shadow(0 0 6px #fff) drop-shadow(0 0 10px var(--orange)); } }
+@keyframes shake { 25% { margin-left: -8px; } 75% { margin-left: 8px; } }
+
+.tray { grid-area: tray; display: flex; justify-content: center; gap: 10px; }
+.food {
+  flex: 1; max-width: 140px; min-width: 72px; min-height: 80px; border-radius: 22px; background: var(--card);
+  box-shadow: 0 5px 0 var(--line), 0 0 0 3px var(--line) inset; display: grid; place-items: center; padding: 8px;
+}
+.food svg { width: 84%; max-height: 64px; }
+.food:active { transform: translateY(3px); box-shadow: 0 2px 0 var(--line), 0 0 0 3px var(--line) inset; }
+.food.hop svg { animation: hop .3s; }
+@keyframes hop { 50% { transform: translateY(-10px) scale(1.08); } }
+
+.act { grid-area: act; display: flex; gap: 10px; }
+.minus { flex: none; width: 80px; min-height: 76px; border-radius: 24px; background: var(--card); box-shadow: 0 5px 0 var(--line), 0 0 0 3px var(--line) inset; font-size: 48px; font-weight: 800; line-height: 1; }
+.minus:active { transform: translateY(3px); }
+.ready { flex: 1; min-width: 0; padding: 10px 12px; min-height: 76px; border-radius: 38px; font-size: clamp(30px, 6vmin, 40px); }
+
+@media (orientation: portrait) and (max-width: 380px) {
+  .listen { width: 64px; height: 64px; }
+  .listen svg { width: 38px; height: 38px; }
+  .guest-wrap { width: 64px; }
+  .food { min-width: 64px; }
+  .minus { width: 68px; }
+}
+@media (orientation: landscape) {
+  #play { max-width: 1200px; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr) minmax(0, .85fr); grid-template-rows: auto minmax(0, 1fr) auto; grid-template-areas: "bar stack tray" "order stack tray" "order stack act"; column-gap: 14px; }
+  .order { display: grid; grid-template-columns: 1fr auto; grid-template-areas: "guest listen" "bubble bubble"; align-content: center; align-items: center; gap: 6px; }
+  .guest-wrap { grid-area: guest; justify-self: center; width: clamp(64px, 18vh, 140px); }
+  .bubble { grid-area: bubble; }
+  .listen { grid-area: listen; }
+  .bubble::before { display: none; }
+  .tray { flex-direction: column; align-items: stretch; margin-top: 70px; /* under the mute button */ }
+  .food { max-width: none; flex: 1; min-height: 64px; }
+  .food svg { max-height: min(56px, 10vh); width: auto; height: 80%; }
+  .act { flex-direction: row; }
+}
+@media (orientation: landscape) and (max-height: 500px) {
+  .bar { padding-left: 70px; }
+  .stars { min-height: 48px; font-size: 22px; }
+  .sum { font-size: 30px; }
+  .caption { font-size: 14px; }
+  .ready, .minus { min-height: 64px; }
+}
+
+/* The guest */
+.guest .m, .guest .think { display: none; }
+.guest[data-mood="hungry"] .m-hungry, .guest[data-mood="happy"] .m-happy, .guest[data-mood="think"] .m-think { display: inline; }
+.guest[data-mood="think"] .think { display: inline; }
+.guest[data-mood="happy"] { animation: bounce .5s ease-in-out 2; }
+@keyframes bounce { 50% { transform: translateY(-10px); } }
+
+/* Pointer for the first order */
+#pointer { position: fixed; z-index: 30; width: 70px; pointer-events: none; animation: point .8s ease-in-out infinite alternate; }
+@keyframes point { to { transform: translateY(14px); } }
+
+/* A star flying to the counter */
+.fly { position: fixed; z-index: 25; width: 60px; pointer-events: none; transition: transform .8s cubic-bezier(.5,-.3,.6,1), opacity .8s; }
+
+/* Level done */
+#done { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: min(2.5vh, 20px); padding: 20px; text-align: center; }
+#done h2 { margin: 0; font-size: clamp(30px, 7vmin, 52px); }
+.won { display: flex; gap: 6px; }
+.won svg { width: clamp(40px, 9vmin, 64px); animation: pop .5s backwards; }
+.new-sticker { width: clamp(110px, 24vmin, 170px); padding: 12px; background: var(--card); border-radius: 50%; box-shadow: 0 0 0 5px var(--orange) inset; animation: pop .6s .5s backwards; }
+.album { display: grid; grid-template-columns: repeat(8, clamp(34px, 7vmin, 54px)); gap: 6px; }
+.album span { aspect-ratio: 1; border-radius: 50%; background: #f3dcb8; display: grid; place-items: center; padding: 4px; }
+.album span.got { background: var(--card); box-shadow: 0 0 0 3px var(--line) inset; }
+.album svg { width: 100%; }
+@keyframes pop { from { transform: scale(0); } 70% { transform: scale(1.2); } }
+@media (orientation: landscape) and (max-height: 500px) { #done { flex-direction: row; flex-wrap: wrap; } #done h2 { width: 100%; } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+</style>
+</head>
+<body data-audio="v-79277fb437/audio/he/">
+<svg width="0" height="0" class="sr" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="i-cheese" viewBox="0 0 100 42"><path d="M5 9 L95 4 L91 35 L9 38 Z" fill="#f7c948" stroke="#d6a11f" stroke-width="3" stroke-linejoin="round"/><circle cx="30" cy="21" r="5.5" fill="#e3a923"/><circle cx="62" cy="14" r="4" fill="#e3a923"/><circle cx="76" cy="26" r="3.5" fill="#e3a923"/><circle cx="48" cy="29" r="2.5" fill="#e3a923"/></symbol>
+    <symbol id="i-tomato" viewBox="0 0 100 42"><ellipse cx="50" cy="21" rx="46" ry="18" fill="#e53935" stroke="#a91d1a" stroke-width="3"/><ellipse cx="50" cy="21" rx="37" ry="12.5" fill="#ff7461"/><g fill="#ffe08a"><ellipse cx="33" cy="18" rx="4" ry="2.5"/><ellipse cx="50" cy="26" rx="4" ry="2.5"/><ellipse cx="67" cy="18" rx="4" ry="2.5"/><ellipse cx="42" cy="12" rx="3" ry="2"/><ellipse cx="60" cy="29" rx="3" ry="2"/></g></symbol>
+    <symbol id="i-egg" viewBox="0 0 100 42"><path d="M6 22 C 8 6, 70 2, 92 16 C 98 22, 92 38, 60 39 C 26 40, 4 34, 6 22 Z" fill="#fffdf5" stroke="#d9d2c0" stroke-width="3"/><circle cx="48" cy="21" r="12" fill="#ffb300" stroke="#f08c00" stroke-width="2"/><circle cx="44" cy="17" r="3" fill="#ffe082"/></symbol>
+    <symbol id="i-cucumber" viewBox="0 0 100 42"><ellipse cx="50" cy="21" rx="44" ry="18" fill="#2e7d32"/><ellipse cx="50" cy="21" rx="37" ry="13.5" fill="#cde8a9"/><ellipse cx="50" cy="21" rx="20" ry="6.5" fill="#e8f5d0"/><g fill="#9ccc65"><ellipse cx="38" cy="21" rx="3" ry="1.8"/><ellipse cx="50" cy="17" rx="3" ry="1.8"/><ellipse cx="62" cy="21" rx="3" ry="1.8"/><ellipse cx="50" cy="25" rx="3" ry="1.8"/></g></symbol>
+    <symbol id="i-olives" viewBox="0 0 44 34"><ellipse cx="22" cy="17" rx="19" ry="14" fill="#3e2438" stroke="#24141f" stroke-width="2.5"/><ellipse cx="22" cy="17" rx="6" ry="4.5" fill="#1b0e17"/><ellipse cx="13" cy="10" rx="5" ry="2.6" fill="#8a6880" transform="rotate(-20 13 10)"/></symbol>
+    <symbol id="i-lettuce" viewBox="0 0 110 42"><path d="M6 24 C 10 10, 20 16, 26 8 C 34 16, 42 4, 52 10 C 60 2, 70 14, 78 6 C 86 14, 96 8, 104 18 C 108 30, 96 30, 92 36 C 82 30, 74 40, 64 34 C 56 40, 46 32, 38 38 C 30 32, 20 40, 14 33 C 4 34, 2 28, 6 24 Z" fill="#8bc34a" stroke="#4f8a1f" stroke-width="3" stroke-linejoin="round"/><path d="M14 26 C 40 20, 70 22, 98 22" fill="none" stroke="#c5e59a" stroke-width="3" stroke-linecap="round"/></symbol>
+    <symbol id="i-bread" viewBox="0 0 200 46"><rect x="3" y="7" width="194" height="36" rx="16" fill="#c98b3e"/><rect x="9" y="5" width="182" height="30" rx="14" fill="#f2cf8d"/><g fill="#e2b56a"><circle cx="40" cy="20" r="2"/><circle cx="90" cy="16" r="2"/><circle cx="140" cy="22" r="2"/><circle cx="168" cy="14" r="2"/></g></symbol>
+    <symbol id="i-top" viewBox="0 0 200 70"><path d="M4 62 C 4 24, 30 6, 100 6 C 170 6, 196 24, 196 62 Z" fill="#c98b3e"/><path d="M14 60 C 14 30, 40 16, 100 16 C 160 16, 186 30, 186 60 Z" fill="#e7b46a"/><g fill="#fff3d6"><ellipse cx="60" cy="32" rx="5" ry="2.5" transform="rotate(-20 60 32)"/><ellipse cx="100" cy="26" rx="5" ry="2.5"/><ellipse cx="140" cy="32" rx="5" ry="2.5" transform="rotate(20 140 32)"/><ellipse cx="80" cy="44" rx="5" ry="2.5"/><ellipse cx="122" cy="44" rx="5" ry="2.5"/></g></symbol>
+    <symbol id="i-hat" viewBox="0 0 100 100"><path d="M26 60 C 6 56, 6 26, 30 30 C 30 8, 62 6, 66 26 C 92 18, 98 54, 74 60 Z" fill="#fff" stroke="#c9bfae" stroke-width="3"/><rect x="26" y="58" width="48" height="26" rx="4" fill="#fff" stroke="#c9bfae" stroke-width="3"/><path d="M38 62 V80 M50 62 V80 M62 62 V80" stroke="#e5ddcf" stroke-width="3"/></symbol>
+    <symbol id="i-sandwich" viewBox="0 0 100 100"><use href="#i-bread" x="6" y="74" width="88" height="20.2"/><use href="#i-cheese" x="12" y="54" width="76" height="32"/><use href="#i-tomato" x="17" y="43" width="66" height="28"/><use href="#i-lettuce" x="8" y="31" width="84" height="32"/><use href="#i-top" x="6" y="8" width="88" height="30.8"/></symbol>
+    <symbol id="i-star" viewBox="0 0 100 100"><path d="M50 6 L62 37 L95 38 L69 58 L78 91 L50 72 L22 91 L31 58 L5 38 L38 37 Z" fill="#ffc531" stroke="#e59a00" stroke-width="5" stroke-linejoin="round"/></symbol>
+    <symbol id="i-speaker" viewBox="0 0 48 48"><path d="M8 18 H16 L27 9 V39 L16 30 H8 Z" fill="#3b2a1a" stroke="#3b2a1a" stroke-width="2" stroke-linejoin="round"/><path d="M32 17 C 36 21, 36 27, 32 31 M37 12 C 44 19, 44 29, 37 36" fill="none" stroke="#ff9f43" stroke-width="4" stroke-linecap="round"/></symbol>
+    <symbol id="i-again" viewBox="0 0 48 48"><path d="M6 18 H13 L22 10 V38 L13 30 H6 Z" fill="#fff"/><path d="M28 16 C 33 20, 33 28, 28 32" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/><path d="M33 10 C 44 18, 44 30, 33 38" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/></symbol>
+    <symbol id="i-muted" viewBox="0 0 48 48"><path d="M8 18 H16 L27 9 V39 L16 30 H8 Z" fill="#3b2a1a" stroke="#3b2a1a" stroke-width="2" stroke-linejoin="round"/><path d="M33 18 L43 30 M43 18 L33 30" stroke="#c0392b" stroke-width="4" stroke-linecap="round"/></symbol>
+    <symbol id="i-hand" viewBox="0 0 60 80"><path d="M24 4 C 30 4, 31 8, 31 12 V36 L34 30 C 38 28, 42 30, 41 35 L43 33 C 47 32, 50 35, 49 39 L51 38 C 55 38, 57 42, 56 46 V58 C 56 70, 48 76, 36 76 H30 C 20 76, 14 70, 10 62 L4 48 C 2 43, 7 40, 11 43 L17 50 V12 C 17 8, 19 4, 24 4 Z" fill="#ffd9b3" stroke="#3b2a1a" stroke-width="3" stroke-linejoin="round"/></symbol>
+    <symbol id="i-guest" viewBox="0 0 120 124">
+      <ellipse cx="60" cy="118" rx="40" ry="5" fill="#000" opacity=".1"/>
+      <path d="M50 14 C 46 2, 60 0, 58 12 C 64 2, 76 6, 66 16" fill="none" stroke="#e07b1f" stroke-width="5" stroke-linecap="round"/>
+      <circle cx="60" cy="66" r="50" fill="#ff9f43" stroke="#e07b1f" stroke-width="4"/>
+      <ellipse cx="42" cy="56" rx="11" ry="13" fill="#fff"/><ellipse cx="78" cy="56" rx="11" ry="13" fill="#fff"/>
+      <circle cx="44" cy="58" r="6" fill="#3b2a1a"/><circle cx="76" cy="58" r="6" fill="#3b2a1a"/>
+      <circle cx="46" cy="55" r="2" fill="#fff"/><circle cx="78" cy="55" r="2" fill="#fff"/>
+      <circle cx="28" cy="76" r="7" fill="#ff7b7b" opacity=".6"/><circle cx="92" cy="76" r="7" fill="#ff7b7b" opacity=".6"/>
+    </symbol>
+  </defs>
+</svg>
+
+<button id="mute" class="round" type="button" aria-label="השתקה" aria-pressed="false">
+  <svg class="on" viewBox="0 0 48 48" aria-hidden="true"><use href="#i-speaker"/></svg>
+  <svg class="off" viewBox="0 0 48 48" aria-hidden="true"><use href="#i-muted"/></svg>
+</button>
+
+<main>
+  <section id="start" class="screen">
+    <h1>כריך לפי הזמנה</h1>
+    <p class="sub">חיבור וחיסור עד 20</p>
+    <svg class="guest" data-mood="hungry" viewBox="0 0 120 124" aria-hidden="true"><use href="#i-guest"/><g class="m m-hungry"><ellipse cx="60" cy="86" rx="10" ry="9" fill="#7a2e12"/><ellipse cx="60" cy="90" rx="6" ry="3.5" fill="#ff8a80"/></g></svg>
+    <button id="go" class="big" type="button">מתחילים!</button>
+    <noscript>המשחק צריך JavaScript כדי לעבוד.</noscript>
+  </section>
+
+  <section id="play" hidden aria-label="המטבח">
+    <div class="bar">
+      <div class="stars" aria-label="כוכבים"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#i-star"/></svg><span id="starCount">0</span></div>
+      <div class="steps" id="steps" aria-hidden="true"></div>
+    </div>
+    <div class="order">
+      <div class="guest-wrap">
+        <svg class="guest" id="guest" data-mood="hungry" viewBox="0 0 120 124" aria-hidden="true">
+          <use href="#i-guest"/>
+          <g class="m m-hungry"><ellipse cx="60" cy="86" rx="10" ry="9" fill="#7a2e12"/><ellipse cx="60" cy="90" rx="6" ry="3.5" fill="#ff8a80"/></g>
+          <g class="m m-happy"><path d="M38 80 C 46 100, 74 100, 82 80 Z" fill="#7a2e12"/><path d="M48 92 C 54 96, 66 96, 72 92" fill="none" stroke="#ff8a80" stroke-width="4" stroke-linecap="round"/></g>
+          <g class="m m-think"><path d="M44 88 C 50 82, 56 92, 62 86 S 72 84, 76 88" fill="none" stroke="#7a2e12" stroke-width="5" stroke-linecap="round"/></g>
+          <g class="think"><path d="M32 38 L50 44 M88 38 L70 44" stroke="#7a3d0c" stroke-width="4" stroke-linecap="round"/></g>
+        </svg>
+      </div>
+      <div class="bubble">
+        <div id="lines"></div>
+        <div class="caption" id="caption" aria-live="polite"></div>
+      </div>
+      <button id="listen" class="round listen" type="button" aria-label="לשמוע שוב את ההזמנה"><svg viewBox="0 0 48 48" aria-hidden="true"><use href="#i-again"/></svg></button>
+    </div>
+    <div class="stack">
+      <button id="sandwich" type="button" aria-label="הכריך: לחיצה מורידה את החתיכה העליונה">
+        <svg class="bread" viewBox="0 0 200 46" aria-hidden="true"><use href="#i-bread"/></svg>
+      </button>
+      <div class="counters" id="counters"></div>
+    </div>
+    <div class="tray" id="tray"></div>
+    <div class="act">
+      <button id="minus" class="minus" type="button" aria-label="להוריד חתיכה אחת">−</button>
+      <button id="ready" class="big ready" type="button">מוכן!</button>
+    </div>
+  </section>
+
+  <section id="done" class="screen" hidden>
+    <h2>כל הכבוד, שף!</h2>
+    <div class="won" id="won" aria-label="חמישה כוכבים"></div>
+    <div class="new-sticker" id="newSticker" aria-label="מדבקה חדשה"></div>
+    <div class="album" id="album" aria-label="אלבום המדבקות"></div>
+    <button id="more" class="big" type="button">עוד כריך!</button>
+  </section>
+</main>
+<svg id="pointer" viewBox="0 0 60 80" hidden aria-hidden="true"><use href="#i-hand"/></svg>
+
+<script type="application/json" id="clips">
+{
+  "ui/welcome": "שלום! אני רעב. תכין לי כריך, בבקשה!",
+  "ui/tap-ingredient": "לחץ על המרכיב כדי להוסיף אותו לכריך.",
+  "ui/press-ready": "כשסיימת, לחץ על הכפתור הירוק.",
+  "ui/listen-again": "רוצה לשמוע שוב? לחץ על הרמקול.",
+  "ui/remove-hint": "שמת יותר מדי? לחץ על הכריך, והחתיכה העליונה תרד.",
+  "ui/order-start": "תכין לי כריך עם",
+  "ui/and-more": "ועוד",
+  "ui/and-also": "וגם",
+  "ui/order-minus-start": "היו לי",
+  "ui/but": "אבל",
+  "ui/order-minus-end": "נפלו. כמה צריך לשים?",
+  "ui/order-minus-end-1f": "נפלה. כמה צריך לשים?",
+  "ui/order-minus-end-1m": "נפל. כמה צריך לשים?",
+  "ui/order-two": "הפעם אני רוצה שני מרכיבים!",
+  "ui/lets-count": "בוא נספור יחד.",
+  "ui/on-sandwich": "ועל הכריך שמת",
+  "ui/next-level": "עולים שלב! יש הזמנות חדשות.",
+  "ui/great-job": "כל הכבוד! אתה שף מעולה!",
+  "ui/new-sticker": "קיבלת מדבקה חדשה לאלבום!",
+  "ui/play-again": "רוצה להכין עוד כריך?",
+  "feedback/success-1": "יש! בדיוק כמו שביקשתי. איזה כריך טעים!",
+  "feedback/success-2": "מושלם! אתה אלוף!",
+  "feedback/too-few": "אופס, שמת קצת פחות. תוסיף עוד קצת?",
+  "feedback/too-many": "אוי, שמת יותר מדי. תוריד קצת?",
+  "feedback/try-again": "לא נורא, נסה שוב. אתה יכול!",
+  "feedback/wrong-food": "אופס, את זה לא ביקשתי. תוריד את זה?",
+  "food/cheese": "פרוסות גבינה",
+  "food/tomato": "פרוסות עגבנייה",
+  "food/egg": "פרוסות ביצה",
+  "food/cucumber": "פרוסות מלפפון",
+  "food/olives": "זיתים",
+  "food/lettuce": "עלי חסה",
+  "numbers/n1-f": "אחת", "numbers/n2-f": "שתיים", "numbers/n3-f": "שלוש", "numbers/n4-f": "ארבע", "numbers/n5-f": "חמש",
+  "numbers/n6-f": "שש", "numbers/n7-f": "שבע", "numbers/n8-f": "שמונה", "numbers/n9-f": "תשע", "numbers/n10-f": "עשר",
+  "numbers/n11-f": "אחת עשרה", "numbers/n12-f": "שתים עשרה", "numbers/n13-f": "שלוש עשרה", "numbers/n14-f": "ארבע עשרה", "numbers/n15-f": "חמש עשרה",
+  "numbers/n16-f": "שש עשרה", "numbers/n17-f": "שבע עשרה", "numbers/n18-f": "שמונה עשרה", "numbers/n19-f": "תשע עשרה", "numbers/n20-f": "עשרים",
+  "numbers/n1-m": "אחד", "numbers/n2-m": "שניים", "numbers/n3-m": "שלושה", "numbers/n4-m": "ארבעה", "numbers/n5-m": "חמישה",
+  "numbers/n6-m": "שישה", "numbers/n7-m": "שבעה", "numbers/n8-m": "שמונה", "numbers/n9-m": "תשעה", "numbers/n10-m": "עשרה",
+  "numbers/n11-m": "אחד עשר", "numbers/n12-m": "שנים עשר", "numbers/n13-m": "שלושה עשר", "numbers/n14-m": "ארבעה עשר", "numbers/n15-m": "חמישה עשר",
+  "numbers/n16-m": "שישה עשר", "numbers/n17-m": "שבעה עשר", "numbers/n18-m": "שמונה עשר", "numbers/n19-m": "תשעה עשר", "numbers/n20-m": "עשרים"
+}
+</script>
+<script>
+(() => {
+  'use strict';
+  const $ = (s) => document.querySelector(s);
+  const html = document.documentElement;
+  const CLIPS = JSON.parse($('#clips').textContent);
+  const AUDIO = document.body.dataset.audio;
+
+  // ---------- Data ----------
+  // g: grammatical gender of what is counted, so numbers are said right ("שלוש פרוסות", "שלושה זיתים").
+  // w: width of one piece on the sandwich, as a part of the bread.
+  const FOODS = {
+    cheese: { g: 'f', w: 0.74, name: 'גבינה' },
+    tomato: { g: 'f', w: 0.52, name: 'עגבנייה' },
+    egg: { g: 'f', w: 0.46, name: 'ביצה' },
+    cucumber: { g: 'f', w: 0.38, name: 'מלפפון' },
+    olives: { g: 'm', w: 0.17, name: 'זיתים' },
+    lettuce: { g: 'm', w: 0.84, name: 'חסה' },
+  };
+  const FOOD_IDS = Object.keys(FOODS);
+  const STICKERS = [...FOOD_IDS, 'hat', 'sandwich'];
+  const PER_STAGE = 5;
+  const STAGES = 4; // after stage 4 the orders mix all four kinds
+  const KEY = 'messy-sandwich-math';
+
+  // ---------- Saved progress (this device only) ----------
+  const fresh = { stage: 1, inStage: 0, stars: 0, stickers: [], muted: false, taught: false };
+  let state = { ...fresh };
+  try {
+    const kept = JSON.parse(localStorage.getItem(KEY) || '{}');
+    const whole = (v, min) => Number.isInteger(v) && v >= min;
+    state = {
+      stage: whole(kept.stage, 1) ? kept.stage : 1,
+      inStage: whole(kept.inStage, 0) && kept.inStage < PER_STAGE ? kept.inStage : 0,
+      stars: whole(kept.stars, 0) ? kept.stars : 0,
+      stickers: Array.isArray(kept.stickers) ? kept.stickers.filter((x) => STICKERS.includes(x)) : [],
+      muted: kept.muted === true,
+      taught: kept.taught === true,
+    };
+  } catch { /* private mode or a broken save: start fresh */ }
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch { /* full or blocked */ } };
+
+  // ---------- Orders ----------
+  const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+  const pick = (list) => list[Math.floor(Math.random() * list.length)];
+  function plus(food, max, min = 2) {
+    const total = rnd(min, max);
+    const a = rnd(1, total - 1);
+    return { food, op: '+', a, b: total - a, target: total };
+  }
+  // The same order in any line order is the same order.
+  const keyOf = (lines) => lines.map((l) => `${l.food}${l.a}${l.op}${l.b}`).sort().join('|');
+  // stage: 1-4; above 4 a random kind each time.
+  function makeOrder(stage, lastKey = '') {
+    for (let i = 0; i < 50; i++) {
+      const kind = stage > STAGES ? rnd(1, STAGES) : stage;
+      let lines;
+      if (kind === 1) lines = [plus(pick(FOOD_IDS), 10)];
+      else if (kind === 2) lines = [plus(pick(FOOD_IDS), 20, Math.random() < 0.75 ? 11 : 5)];
+      else if (kind === 3) {
+        const n = rnd(4, 20), k = rnd(1, n - 1);
+        lines = [{ food: pick(FOOD_IDS), op: '-', a: n, b: k, target: n - k }];
+      } else {
+        const [f1, f2] = [...FOOD_IDS].sort(() => Math.random() - 0.5);
+        lines = [plus(f1, 10), plus(f2, 10)];
+      }
+      const key = keyOf(lines);
+      if (key !== lastKey) return { kind, lines, key };
+    }
+    throw new Error('no new order');
+  }
+  const FIRST = { kind: 1, lines: [{ food: 'cheese', op: '+', a: 2, b: 1, target: 3 }], key: 'cheese2+1', first: true };
+
+  // ---------- Voice ----------
+  const num = (n, g) => `numbers/n${n}-${g}`;
+  const textOf = (ids) => ids.map((id) => CLIPS[id]).join(' ').replace(/ ([.,?!])/g, '$1');
+  function orderIds(o) {
+    const [l1, l2] = o.lines;
+    const g1 = FOODS[l1.food].g;
+    // "אבל אחת נפלה", "אבל אחד נפל", "אבל ארבע נפלו"
+    if (l1.op === '-') return ['ui/order-minus-start', num(l1.a, g1), `food/${l1.food}`, 'ui/but', num(l1.b, g1), l1.b === 1 ? `ui/order-minus-end-1${g1}` : 'ui/order-minus-end'];
+    const ids = ['ui/order-start', num(l1.a, g1), 'ui/and-more', num(l1.b, g1), `food/${l1.food}`];
+    if (l2) { const g2 = FOODS[l2.food].g; ids.push('ui/and-also', num(l2.a, g2), 'ui/and-more', num(l2.b, g2), `food/${l2.food}`); }
+    return ids;
+  }
+
+  const voice = (() => {
+    let ctx = null, out = null, turn = 0, source = null;
+    const cache = new Map();
+    const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+    function unlock() {
+      if (ctx) return void ctx.resume();
+      const C = window.AudioContext || window.webkitAudioContext;
+      if (!C) return;
+      ctx = new C();
+      out = ctx.createGain();
+      out.connect(ctx.destination);
+      document.addEventListener('visibilitychange', () => (document.hidden ? ctx.suspend() : ctx.resume()));
+      // iOS: one silent sound inside the tap opens the speaker.
+      const b = ctx.createBuffer(1, 1, 22050), s = ctx.createBufferSource();
+      s.buffer = b; s.connect(out); s.start();
+    }
+    function load(id) {
+      if (!ctx) return Promise.resolve(null);
+      if (!cache.has(id)) {
+        const p = fetch(`${AUDIO}${id}.mp3`)
+          .then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(String(r.status)))))
+          .then((data) => new Promise((ok, no) => ctx.decodeAudioData(data, ok, no)));
+        p.catch(() => cache.delete(id)); // missing or offline: try again next time
+        cache.set(id, p);
+      }
+      return cache.get(id).catch(() => null);
+    }
+    const prepare = (ids) => ids.forEach((id) => load(id));
+    function stop() {
+      turn++;
+      if (source) { try { source.stop(); } catch { /* already ended */ } source = null; }
+      if (window.speechSynthesis) speechSynthesis.cancel();
+    }
+    function play(buffer) {
+      return new Promise((done) => {
+        source = ctx.createBufferSource();
+        source.buffer = buffer;
+        source.connect(out);
+        source.onended = done;
+        source.start();
+        setTimeout(done, buffer.duration * 1000 + 600); // never wait forever for an end that does not come
+      });
+    }
+    // Emergency only, when a file is missing: the browser's own Hebrew voice, if there is one.
+    function hebrew() {
+      if (!window.speechSynthesis) return null;
+      // Only a voice on the device itself: a network voice would send the sentence away.
+      return speechSynthesis.getVoices().find((v) => /^he/i.test(v.lang) && v.localService) || null;
+    }
+    function speak(text, v) {
+      return new Promise((done) => {
+        const u = new SpeechSynthesisUtterance(text);
+        u.voice = v; u.lang = v.lang; u.rate = 0.9;
+        u.onend = u.onerror = done;
+        speechSynthesis.speak(u);
+        setTimeout(done, 1500 + text.length * 120); // never wait forever
+      });
+    }
+    // Says the clips one after another. A new sentence always cuts the one before.
+    // Resolves to true when all was said, false when it was cut.
+    // onClip(i) runs as clip i starts (for counting with lights).
+    async function say(ids, { onClip, gap = 150, quiet = false } = {}) {
+      stop();
+      const me = turn;
+      if (ctx && ctx.state !== 'running') await Promise.race([ctx.resume().catch(() => {}), sleep(300)]);
+      const text = textOf(ids);
+      if (!quiet) $('#caption').textContent = text;
+      html.dataset.saying = ids.join(' '); // for the tests
+      // Muted, no sound at all, or the phone holds the sound back (a call, a locked screen): words on screen, same pace.
+      if (state.muted || !ctx || ctx.state !== 'running') {
+        for (let i = 0; i < ids.length; i++) {
+          onClip?.(i);
+          await sleep(Math.max(300, CLIPS[ids[i]].length * 45));
+          if (me !== turn) return false;
+        }
+        return true;
+      }
+      const buffers = await Promise.all(ids.map(load));
+      if (me !== turn) return false;
+      if (buffers.every(Boolean)) {
+        for (let i = 0; i < buffers.length; i++) {
+          onClip?.(i);
+          await play(buffers[i]);
+          if (me !== turn) return false;
+          if (i < buffers.length - 1) await sleep(gap);
+          if (me !== turn) return false;
+        }
+        return true;
+      }
+      html.dataset.missing = ids.filter((id, i) => !buffers[i]).join(' ');
+      const v = hebrew();
+      if (v) { onClip?.(0); await speak(text, v); return me === turn; }
+      for (let i = 0; i < ids.length; i++) { onClip?.(i); await sleep(Math.max(300, CLIPS[ids[i]].length * 45)); if (me !== turn) return false; }
+      return true;
+    }
+    // Short cheerful blip when a piece lands, made here: no file.
+    function blip(up = true) {
+      if (!ctx || state.muted) return;
+      const o = ctx.createOscillator(), g = ctx.createGain(), t = ctx.currentTime;
+      o.type = 'sine';
+      o.frequency.setValueAtTime(up ? 520 : 420, t);
+      o.frequency.exponentialRampToValueAtTime(up ? 880 : 260, t + 0.09);
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(0.18, t + 0.01);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.14);
+      o.connect(g).connect(out);
+      o.start(t); o.stop(t + 0.15);
+    }
+    return { unlock, prepare, say, stop, blip, sleep };
+  })();
+
+  // ---------- Drawing ----------
+  const NS = 'http://www.w3.org/2000/svg';
+  const VIEW = { olives: '0 0 44 34', lettuce: '0 0 110 42', hat: '0 0 100 100', sandwich: '0 0 100 100', star: '0 0 100 100' };
+  function pic(id, cls) {
+    const svg = document.createElementNS(NS, 'svg');
+    svg.setAttribute('viewBox', VIEW[id] || '0 0 100 42');
+    svg.setAttribute('aria-hidden', 'true');
+    if (cls) svg.setAttribute('class', cls);
+    const use = document.createElementNS(NS, 'use');
+    use.setAttribute('href', `#i-${id}`);
+    svg.append(use);
+    return svg;
+  }
+  const ratio = (id) => { const [, , w, h] = (VIEW[id] || '0 0 100 42').split(' ').map(Number); return h / w; };
+
+  // ---------- Game ----------
+  let order = null;
+  let placed = []; // food ids, bottom to top
+  let mistakes = 0;
+  let busy = false; // the guest is eating or the level is ending
+  let lastKey = '';
+  let idle = 0;
+  let lastReady = 0; // a double tap on "ready" is one answer
+  let teachLater = 0;
+  const sandwich = $('#sandwich');
+  const guest = $('#guest');
+  const count = (food) => placed.filter((f) => f === food).length;
+
+  function show(id) {
+    for (const s of ['start', 'play', 'done']) $(`#${s}`).hidden = s !== id;
+  }
+  function mood(m) { guest.dataset.mood = m; }
+
+  function drawSteps() {
+    const steps = $('#steps');
+    steps.replaceChildren();
+    for (let i = 0; i < PER_STAGE; i++) {
+      const dot = document.createElement('i');
+      if (i < state.inStage) dot.className = 'done';
+      steps.append(dot);
+    }
+    $('#starCount').textContent = state.stars;
+  }
+
+  function drawOrder() {
+    const box = $('#lines');
+    box.replaceChildren();
+    for (const l of order.lines) {
+      const line = document.createElement('div');
+      line.className = 'line';
+      line.dataset.food = l.food;
+      const sum = document.createElement('div');
+      sum.className = 'sum';
+      sum.innerHTML = `${l.a}<span class="op">${l.op === '+' ? '+' : '−'}</span>${l.b}`;
+      const col = document.createElement('div');
+      col.append(sum);
+      if (l.dots) col.append(dotsOf(l));
+      line.append(pic(l.food, 'food-pic'), col);
+      box.append(line);
+    }
+    $('#lines').setAttribute('aria-label', textOf(orderIds(order)));
+  }
+  function dotsOf(l) {
+    const dots = document.createElement('div');
+    dots.className = 'dots';
+    const n = l.op === '+' ? l.a + l.b : l.a;
+    for (let i = 0; i < n; i++) {
+      const d = document.createElement('i');
+      if (l.op === '+' && i >= l.a) d.classList.add('b');
+      if (l.op === '+' && i === l.a) d.classList.add('gap');
+      if (l.op === '-' && i >= l.a - l.b) d.classList.add('gone');
+      dots.append(d);
+    }
+    return dots;
+  }
+
+  function drawTray() {
+    const tray = $('#tray');
+    tray.replaceChildren();
+    const wanted = order.lines.map((l) => l.food);
+    const others = FOOD_IDS.filter((f) => !wanted.includes(f)).sort(() => Math.random() - 0.5);
+    const foods = [...wanted, ...others].slice(0, 3).sort(() => Math.random() - 0.5);
+    for (const f of foods) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'food';
+      b.dataset.food = f;
+      b.setAttribute('aria-label', `להוסיף ${CLIPS[`food/${f}`]}`);
+      b.append(pic(f));
+      b.addEventListener('click', () => add(f, b));
+      tray.append(b);
+    }
+  }
+
+  // Lays the pieces on the bread. The higher the pile, the closer they sit, so 20 still fit.
+  function drawSandwich(dropLast = false) {
+    sandwich.querySelectorAll('.piece, .top').forEach((p) => p.remove());
+    const box = sandwich.parentElement;
+    const H = box.clientHeight;
+    const W = Math.min(box.clientWidth * 0.92, 380, (H - 44) / 0.75); // so that 20 pieces and the lid always fit
+    sandwich.style.width = `${W}px`;
+    const breadH = W * (46 / 200), lidH = W * (70 / 200);
+    const base = breadH * 0.55;
+    const tallest = Math.max(0, ...placed.map((f) => W * FOODS[f].w * ratio(f)));
+    // Room for the pile, so that the lid on top still ends inside the frame.
+    const room = H - base - tallest * 0.55 - lidH - 4;
+    const step = placed.length > 1 ? Math.max(2, Math.min(W * 0.09, room / (placed.length - 1))) : 0;
+    placed.forEach((food, i) => {
+      const p = pic(food, 'piece');
+      const w = W * FOODS[food].w;
+      const seed = (i * 7919 + food.length * 31) % 100;
+      p.style.width = `${w}px`;
+      p.style.bottom = `${base + i * step}px`;
+      p.style.marginLeft = `${((seed % 9) - 4) * W * (food === 'olives' ? 0.05 : 0.012)}px`;
+      p.style.setProperty('--r', `${(seed % 7) - 3}deg`);
+      p.dataset.food = food;
+      if (dropLast && i === placed.length - 1) p.classList.add('drop');
+      sandwich.append(p);
+    });
+    sandwich.dataset.lid = String(placed.length ? base + (placed.length - 1) * step + tallest * 0.55 : breadH * 0.7);
+    drawCounters();
+  }
+  function drawCounters() {
+    const box = $('#counters');
+    box.replaceChildren();
+    for (const l of order.lines) {
+      const c = document.createElement('div');
+      c.className = 'counter';
+      c.dataset.food = l.food;
+      const b = document.createElement('b');
+      b.textContent = count(l.food);
+      c.append(pic(l.food), b);
+      box.append(c);
+    }
+  }
+
+  function newOrder() {
+    order = state.taught ? makeOrder(state.stage, lastKey) : structuredClone(FIRST);
+    lastKey = order.key;
+    placed = [];
+    mistakes = 0;
+    busy = false;
+    mood('hungry');
+    drawSteps();
+    drawOrder();
+    drawTray();
+    drawSandwich();
+    voice.prepare([...orderIds(order), ...order.lines.flatMap((l) => Array.from({ length: Math.min(20, l.target + 3) }, (_, i) => num(i + 1, FOODS[l.food].g)))]);
+    announce(true);
+  }
+
+  async function announce(first = false) {
+    pointAt(null);
+    const ids = orderIds(order);
+    if (first && order.kind === 4 && order.lines.length === 2 && state.inStage === 0) ids.unshift('ui/order-two');
+    const said = await voice.say(ids);
+    if (said && !state.taught) teach();
+    if (said) waitIdle();
+  }
+
+  // ---------- First order: show where to press ----------
+  async function teach() {
+    if (state.taught || busy) return;
+    const l = order.lines[0];
+    const have = count(l.food);
+    if (have < l.target) {
+      pointAt($(`.food[data-food="${l.food}"]`));
+      if (have === 0) await voice.say(['ui/tap-ingredient']);
+    } else if (have === l.target) {
+      pointAt($('#ready'));
+      await voice.say(['ui/press-ready']);
+    } else {
+      pointAt(sandwich);
+      await voice.say(['ui/remove-hint']);
+    }
+  }
+  let pointed = null;
+  function pointAt(el) {
+    pointed = el;
+    const hand = $('#pointer');
+    hand.toggleAttribute('hidden', !el); // an SVG element: no .hidden property
+    if (!el) return;
+    const r = el.getBoundingClientRect();
+    hand.style.left = `${r.left + r.width / 2 - 20}px`;
+    hand.style.top = `${r.top + r.height / 2 - 4}px`;
+  }
+
+  function waitIdle() {
+    clearTimeout(idle);
+    idle = setTimeout(() => { if (!busy && !$('#play').hidden && placed.length === 0) voice.say(['ui/listen-again']); }, 20000);
+  }
+
+  function add(food, button) {
+    if (busy) return;
+    clearTimeout(idle);
+    if (placed.length >= 20) return; // results never pass 20, and the voice counts to 20
+    placed.push(food);
+    button.classList.remove('hop'); void button.offsetWidth; button.classList.add('hop');
+    voice.blip(true);
+    drawSandwich(true);
+    const n = count(food);
+    // First piece: its name. Then the running count, in the right form for this food.
+    voice.say(n === 1 ? [`food/${food}`] : [num(Math.min(n, 20), FOODS[food].g)], { quiet: true });
+    if (!state.taught) { clearTimeout(teachLater); teachLater = setTimeout(teach, 700); }
+  }
+
+  function removeTop() {
+    if (busy || !placed.length) return;
+    clearTimeout(idle);
+    const food = placed.pop();
+    voice.blip(false);
+    drawSandwich();
+    const n = count(food);
+    if (n > 0 && n <= 20) voice.say([num(n, FOODS[food].g)], { quiet: true });
+    else voice.stop();
+    if (!state.taught) { clearTimeout(teachLater); teachLater = setTimeout(teach, 500); }
+  }
+
+  async function ready() {
+    if (busy || performance.now() - lastReady < 700) return;
+    lastReady = performance.now();
+    clearTimeout(idle);
+    clearTimeout(teachLater);
+    pointAt(null);
+    const wanted = order.lines.map((l) => l.food);
+    const wrong = placed.filter((f) => !wanted.includes(f));
+    const few = order.lines.find((l) => count(l.food) < l.target);
+    const many = order.lines.find((l) => count(l.food) > l.target);
+    if (!wrong.length && !few && !many) return win();
+
+    mistakes++;
+    mood('think');
+
+    if (wrong.length) {
+      sandwich.querySelectorAll('.piece').forEach((p) => { if (!wanted.includes(p.dataset.food)) p.classList.add('wrong'); });
+      await voice.say(['feedback/wrong-food']);
+      sandwich.querySelectorAll('.wrong').forEach((p) => p.classList.remove('wrong'));
+    } else {
+      // From the third try on, a word of encouragement too.
+      const said = await voice.say([few ? 'feedback/too-few' : 'feedback/too-many', ...(mistakes >= 3 ? ['feedback/try-again'] : [])], { gap: 350 });
+      if (said && mistakes >= 2) await hint(few || many);
+      else if (said && mistakes === 1 && !state.taught) teach();
+    }
+    if (!busy) mood('hungry');
+  }
+
+  // After two tries: count the order together, dot by dot, then what is on the sandwich.
+  async function hint(l) {
+    l.dots = true;
+    drawOrder();
+    const line = $(`.line[data-food="${l.food}"]`);
+    const lit = [...line.querySelectorAll('.dots i:not(.gone)')];
+    const g = FOODS[l.food].g;
+    const ids = ['ui/lets-count', ...lit.map((_, i) => num(i + 1, g))];
+    const pieces = [...sandwich.querySelectorAll(`.piece[data-food="${l.food}"]`)];
+    try {
+      const said = await voice.say(ids, {
+        gap: 220,
+        onClip: (i) => { lit.forEach((d) => d.classList.remove('lit')); if (i > 0) lit[i - 1].classList.add('lit'); },
+      });
+      if (!said) return;
+      const n = count(l.food);
+      pieces.forEach((p) => p.classList.add('lit'));
+      // "ועל הכריך שמת שלוש": the number alone, so it never stands wrongly before the noun.
+      if (n > 0 && n <= 20) await voice.sleep(300), await voice.say(['ui/on-sandwich', num(n, g)]);
+      await voice.sleep(800);
+    } finally {
+      pieces.forEach((p) => p.classList.remove('lit'));
+      lit.forEach((d) => d.classList.remove('lit'));
+    }
+  }
+
+  async function win() {
+    busy = true;
+    mood('happy');
+    const top = pic('top', 'top');
+    top.setAttribute('viewBox', '0 0 200 70');
+    top.style.bottom = `${Number(sandwich.dataset.lid)}px`;
+    sandwich.append(top);
+    flyStar();
+    state.stars++;
+    state.taught = true;
+    state.inStage++;
+    const levelDone = state.inStage >= PER_STAGE;
+    if (levelDone) {
+      state.stickers.push(STICKERS[state.stickers.length % STICKERS.length]);
+      state.inStage = 0;
+      state.stage++;
+    }
+    save();
+    drawSteps();
+    if (levelDone) $('#steps').querySelectorAll('i').forEach((i) => i.classList.add('done'));
+    await voice.say([pick(['feedback/success-1', 'feedback/success-2'])]);
+    await voice.sleep(500);
+    if (levelDone) celebrate();
+    else newOrder();
+  }
+
+  function flyStar() {
+    const star = pic('star', 'fly');
+    const from = sandwich.getBoundingClientRect(), to = $('.stars svg').getBoundingClientRect();
+    star.style.left = `${from.left + from.width / 2 - 30}px`;
+    star.style.top = `${from.top + from.height / 3}px`;
+    document.body.append(star);
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      star.style.transform = `translate(${to.left - from.left - from.width / 2 + 30}px, ${to.top - from.top - from.height / 3}px) scale(.5)`;
+      star.style.opacity = '0.3';
+    }));
+    setTimeout(() => star.remove(), 900);
+  }
+
+  async function celebrate() {
+    show('done');
+    const won = $('#won');
+    won.replaceChildren(...Array.from({ length: PER_STAGE }, (_, i) => { const s = pic('star'); s.style.animationDelay = `${i * 0.12}s`; return s; }));
+    const latest = state.stickers[state.stickers.length - 1];
+    $('#newSticker').replaceChildren(pic(latest));
+    const album = $('#album');
+    album.replaceChildren(...STICKERS.map((id) => {
+      const slot = document.createElement('span');
+      if (state.stickers.includes(id)) { slot.className = 'got'; slot.append(pic(id)); }
+      return slot;
+    }));
+    $('#more').focus();
+    await voice.say(['ui/great-job', 'ui/new-sticker', 'ui/play-again'], { gap: 400 });
+  }
+
+  // ---------- Buttons ----------
+  function setMute(on) {
+    state.muted = on;
+    html.classList.toggle('muted', on);
+    $('#mute').setAttribute('aria-pressed', String(on));
+    $('#mute').setAttribute('aria-label', on ? 'להפעיל קול' : 'השתקה');
+    if (on) voice.stop();
+    save();
+  }
+  setMute(state.muted);
+  // Phones may hold the sound back after a call or a locked screen; any touch lets it out again.
+  addEventListener('pointerdown', () => { if (!$('#start').hidden) return; voice.unlock(); }, { capture: true });
+  $('#mute').addEventListener('click', () => setMute(!state.muted));
+  $('#go').addEventListener('click', async () => {
+    voice.unlock();
+    voice.prepare(['ui/welcome', ...orderIds(FIRST), 'ui/tap-ingredient', 'ui/press-ready', 'feedback/success-1', 'feedback/success-2', 'feedback/too-few', 'feedback/too-many', 'feedback/wrong-food', 'ui/lets-count', 'ui/listen-again']);
+    show('play');
+    order = null;
+    $('#counters').replaceChildren();
+    drawSteps();
+    mood('hungry');
+    $('#lines').replaceChildren();
+    $('#tray').replaceChildren();
+    busy = true;
+    await voice.say(['ui/welcome']);
+    if (!$('#play').hidden && !order?.lines?.length) newOrder(); // cut or not: the game always goes on
+  });
+  $('#listen').addEventListener('click', () => { if (order && !busy) announce(); });
+  sandwich.addEventListener('click', removeTop);
+  $('#minus').addEventListener('click', removeTop);
+  $('#ready').addEventListener('click', ready);
+  $('#more').addEventListener('click', async () => {
+    voice.unlock();
+    show('play');
+    order = null;
+    busy = true;
+    $('#lines').replaceChildren();
+    $('#tray').replaceChildren();
+    $('#counters').replaceChildren();
+    sandwich.querySelectorAll('.piece, .top').forEach((p) => p.remove());
+    drawSteps();
+    mood('hungry');
+    await voice.say(['ui/next-level']);
+    if (!$('#play').hidden && !order) newOrder();
+  });
+  addEventListener('resize', () => { if (order && !$('#play').hidden) drawSandwich(); if (pointed) pointAt(pointed); });
+
+  // Keyboard on a computer: digits are not used (the child counts), arrows not needed: Tab + Enter work on every button.
+  addEventListener('keydown', (e) => {
+    if ($('#play').hidden || e.target.closest?.('button')) return;
+    if (e.key === 'Backspace' || e.key === '-') removeTop();
+  });
+
+  // ---------- Offline (built site only) ----------
+  const mine = html.dataset.offline;
+  if (mine && navigator.serviceWorker) {
+    const sw = navigator.serviceWorker;
+    const compare = (worker) => {
+      if (!worker) return;
+      const { port1, port2 } = new MessageChannel();
+      port1.onmessage = ({ data }) => {
+        let last = 0;
+        try { last = Number(sessionStorage.getItem('moved') || 0); } catch { /* ignore */ }
+        if (data !== mine && !$('#start').hidden && Date.now() - last > 60000) {
+          try { sessionStorage.setItem('moved', String(Date.now())); } catch { /* ignore */ }
+          location.reload();
+        }
+      };
+      worker.postMessage('version', [port2]);
+    };
+    sw.addEventListener('controllerchange', () => compare(sw.controller));
+    sw.register('sw.js', { updateViaCache: 'none' }).then((reg) => {
+      compare(reg.active);
+      document.addEventListener('visibilitychange', () => !document.hidden && reg.update().catch(() => {}));
+    }).catch(() => { /* storage blocked: still works online */ });
+  }
+
+  // For the tests only: read-only view of the game, and the order maker.
+  window.sandwichTest = { makeOrder, orderIds, state: () => ({ ...state }), order: () => order, placed: () => [...placed], CLIPS };
+})();
+</script>
+</body>
+</html>
