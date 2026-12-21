@@ -4,3 +4,12 @@ section { background: #fffdf6; border: 3px solid #3d3152; border-radius: 18px; p
 h1 { font-size: 1.5em; line-height: 1.25; }
 h2 { font-size: 1.15em; margin-top: 1.3em; }
 a { color: #1d5c8f; }
+h3 { font-size: 1em; margin: 1.2em 0 0; }
+h3 + p { margin-top: .2em; }
+figure { margin: 18px 0; }
+figure img { display: block; width: 100%; height: auto; border-radius: 12px; }
+figcaption { font-size: .9em; color: #665646; margin-top: 6px; }
+table { border-collapse: collapse; width: 100%; }
+th, td { text-align: start; vertical-align: top; padding: 8px 6px; border-bottom: 1px solid #ead9bf; }
+bdi { white-space: nowrap; }
+.play { display: inline-block; background: #1c7432; color: #fff; font-weight: 700; text-decoration: none; padding: 10px 30px; border-radius: 999px; }

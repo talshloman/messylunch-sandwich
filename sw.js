@@ -2,11 +2,15 @@
 // tools/build-web.mjs fills in the list: every file with its SHA-256.
 // A version is stored complete or not at all, so old and new files never mix.
 const FILES = {
- "version": "428c1f7d99b4",
+ "version": "bf1576a35111",
  "list": {
-  "index.html": "sha256-NE1+h4DkLv+rEu5Va+tv0ODjc883FDAlMmm1MpHmGxQ=",
+  "index.html": "sha256-ajqZQYNvqt3c5y3jSk3xXyIIPTL3sYgGrF+4iw8kar8=",
+  "guide.html": "sha256-mCd9z5nRGit0qjNk4cDAvXvLMhC2cOMIjWDjQ/5vTJE=",
+  "guide-order.webp": "sha256-e6tFothwlI8fn7MbxfpZ29BVoKIdtwe9MQ5Fg6dgAog=",
+  "guide-missing.webp": "sha256-iTkWtejecnnWMnFLbXh3kyrKTKjg+CQLTSXBKPDL6cM=",
+  "guide-ten.webp": "sha256-uZ7fxN5mVODSH7/GriDgo+eaThx5Ivo1VrFvtmllqPI=",
   "privacy.html": "sha256-Dtm+/y59OVW3oBV+PVXvKCdnSKNBE1Vmj4W00eyZvJE=",
-  "reading.css": "sha256-67Jz3rk8eHK3jCe970QnxDvrXsIKej709ypT0Jvo8L8=",
+  "reading.css": "sha256-opWemLPzd70dpevzzxtDAngZY37QxHsdMqxeqcVfPj0=",
   "site.webmanifest": "sha256-gZ2xU0D5EAb7VmgLy6Y7OPxjRvWYLDP1lLDKvpXo08E=",
   "icon-192.png": "sha256-wDbS1axNDo3wcy6HmfADEbjLwNU2QElEE8xXbyP74vM=",
   "icon-512.png": "sha256-/b8KdpKY5FFMljvJF9UT0FpcgBCeZFcm2mCaAYLo7hQ=",
