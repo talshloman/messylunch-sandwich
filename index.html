@@ -1,8 +1,8 @@
 <!doctype html>
-<html data-offline="bf1576a35111" lang="he" dir="rtl">
+<html data-offline="54d937755dd6" lang="he" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-HtKyVt8t4JE/8LY0x7KbxG3AahJBITj6SeLh9HBxblo='; worker-src 'self'; style-src 'sha256-L07Sdgv2gD9ko6Ir1b7E5PGrIfdXGvH1z0qimjNSzU4='; img-src 'self'; manifest-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-efI51v8eeKgbEXC5WK9Tax+3Fturgr8Zw7o8jsM0CJY='; worker-src 'self'; style-src 'sha256-G2wx8fM9l7RlB8kwm5R1lMwBgbUQIMvlsOARGoVfVVM='; img-src 'self'; manifest-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#ffe2b0">
@@ -66,7 +66,8 @@ html.muted #mute .off { display: block; }
 #start h1 { margin: 0; font-size: clamp(38px, 10vmin, 80px); font-weight: 900; line-height: 1.05; color: var(--orange); }
 #start h1 span { display: block; color: var(--blue); }
 #start .sub { margin: 6px 0 0; font-size: clamp(17px, 3vmin, 24px); font-weight: 600; color: var(--soft); }
-#start .guide { padding: 8px 18px; border-radius: 22px; background: var(--card); font-size: 16px; line-height: 28px; color: var(--soft); }
+#start .guide a { color: inherit; display: inline-block; padding: 8px 6px; }
+#start .guide { margin: 0; padding: 0 12px; border-radius: 22px; background: var(--card); font-size: 16px; line-height: 28px; color: var(--soft); }
 #start .chef { width: min(76vw, 42vh, 420px); height: auto; }
 .big {
   min-width: 220px; min-height: 84px; padding: 10px 36px; border-radius: 42px;
@@ -271,7 +272,7 @@ html.muted #mute .off { display: block; }
     </div>
     <img class="chef" src="v-634907288a/img/chef.webp" width="640" height="611" alt="">
     <button id="go" class="big" type="button">מתחילים!</button>
-    <a class="guide" href="guide.html">להורים ולמורים</a>
+    <p class="guide"><a href="guide.html">להורים ולמורים</a> · <a href="privacy.html">פרטיות</a></p>
     <noscript>המשחק צריך JavaScript כדי לעבוד.</noscript>
   </section>
 
@@ -408,6 +409,11 @@ html.muted #mute .off { display: block; }
     if (!f || !['+', '-', '?'].includes(f.op) || !n(f.a) || !n(f.b) || !Number.isInteger(f.left) || f.left < 1 || f.left > 3) return false;
     if (f.op === '-') return f.b < f.a;
     return f.a + f.b <= 20 && (f.op === '+' || f.a >= 2);
+  }
+  // The page for parents and teachers has no script of its own: its link asks here.
+  if (location.hash === '#erase') {
+    if (confirm('למחוק את ההתקדמות, הכוכבים, המדבקות והתרגילים? אי אפשר לבטל.')) try { localStorage.removeItem(KEY); } catch { /* blocked: nothing was kept */ }
+    history.replaceState(null, '', location.pathname);
   }
   try {
     const kept = JSON.parse(localStorage.getItem(KEY) || '{}');
